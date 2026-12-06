@@ -283,21 +283,21 @@ p{margin:0 0 1em}
   .scroll-cue::after{animation:cue 2.2s ease-in-out infinite;transform-origin:top}
   @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
   /* ロゴアニメーション中は隠しておき、溶けたあとに下の登場アニメーションでふわっと出す (途中の状態が透けて崩れて見えないように) */
-  html.wait:not(.play) :is(.art,.reflect,.chart,.hero-copy>*){opacity:0;animation:show 0s 4s forwards} /* 4秒たっても始まらなければ (スクリプトが動かないとき) そのまま出す */
-  @keyframes show{to{opacity:1}}
+  html.wait:not(.play) :is(.art,.reflect,.chart,.hero-copy>*){opacity:0;visibility:hidden}
+  html.wait:not(.js) :is(.art,.reflect,.chart,.hero-copy>*){animation:show 0s 4s forwards} /* スクリプトが動かないときだけ4秒後にそのまま出す */
+  @keyframes show{to{opacity:1;visibility:visible}}
   .play .art{animation:rise 1.6s .2s cubic-bezier(.2,.7,.2,1) both}
   .play .reflect{animation:fade 2s .6s both}
-  .play .chart{animation:pop 1.6s cubic-bezier(.2,.7,.2,1) both}
+  .play .chart{animation:fade 1.4s cubic-bezier(.2,.7,.2,1) both}
   .play .hero-copy>*{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
   .play .hero-copy>:nth-child(2){animation-delay:.15s}
   .play .hero-copy>:nth-child(3){animation-delay:.3s}
   .play .hero-copy>:nth-child(4){animation-delay:.42s}
   @keyframes rise{from{opacity:0;transform:translateY(30px)}}
   @keyframes fade{from{opacity:0}}
-  .wheel-out{animation:spin 300s linear infinite}
-  .wheel-in{animation:spin 200s linear infinite reverse}
+  :is(.play,.subpage) .wheel-out{animation:spin 300s linear infinite}
+  :is(.play,.subpage) .wheel-in{animation:spin 200s linear infinite reverse}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes pop{from{opacity:0;transform:scale(.9)}}
   @keyframes up{from{opacity:0;transform:translateY(16px)}}
   .js .reveal{transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
   .js .reveal:not(.in){opacity:0;transform:translateY(28px)}
@@ -359,7 +359,7 @@ html.intro-out .intro-screen{
   .aurora{background:radial-gradient(60% 45% at 55% 35%,#5E7CFF40,#0000 70%),radial-gradient(50% 35% at 40% 15%,#8BF2E433,#0000 70%)}
   .stage{right:auto;left:50%;height:calc(var(--hy) - 58px);translate:-47% 0}
   .art{-webkit-mask-image:linear-gradient(#000 94%,#0006);mask-image:linear-gradient(#000 94%,#0006)}
-  .chart{left:-14%;top:-6%;width:112%}
+  .chart{left:47%;top:48%;width:114%;translate:-50% -50%} /* .stage の -47% 補正を打ち消し、画面のど真ん中に揃える */
   .hero-copy{--fs:14px;position:relative;left:auto;bottom:auto;width:auto;align-items:center;padding:calc(var(--hy) - 34px) 20px 0;text-align:center}
   .kicker{order:2;margin:2px 0 0;font-size:14px}
   .kicker::before{display:none}
@@ -482,7 +482,7 @@ html.intro-out .intro-screen{
   padding:10px 20px max(16px,env(safe-area-inset-bottom));text-align:center}
 .lightbox-title{margin:0;color:var(--ink);font:700 14px/1.5 var(--round);letter-spacing:.05em}
 .lightbox-tools{display:inline-flex;align-items:center;gap:6px;padding:4px;border:1px solid #FFFFFF24;border-radius:999px;background:#0B0F33CC}
-.lb-btn{display:grid;place-items:center;min-width:34px;height:34px;padding:0 10px;border:0;border-radius:999px;
+.lb-btn{display:grid;place-items:center;min-width:40px;height:40px;padding:0 12px;border:0;border-radius:999px;
   background:transparent;color:var(--ink);font:700 15px/1 var(--round);cursor:pointer;transition:background .2s,color .2s}
 .lb-btn:hover:not(:disabled){background:#FFFFFF18;color:var(--mint)}
 .lb-btn:disabled{opacity:.35;cursor:default}

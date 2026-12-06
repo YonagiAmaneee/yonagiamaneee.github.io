@@ -332,14 +332,15 @@ if(!rm&&matchMedia('(pointer:fine)').matches){
 }
 addEventListener('scroll',()=>{sy=scrollY},{passive:true});
 
-/* 星空 */
+/* 星空 (スマホでも軽く動くよう shadowBlur を使わず、タブ非表示・拡大中は描画を一時停止) */
 const c=document.getElementById('stars'),g=c.getContext('2d');
-let W,H,S=[],M=null,T=3000;
+let W,H,S=[],M=null,T=3000,rafId=0;
 const COLORS=['255,255,255','255,255,255','255,255,255','207,228,255','243,203,114','139,242,228'];
+const RAYS=Array.from({length:24},(_,i)=>[Math.cos(i*15*Math.PI/180),Math.sin(i*15*Math.PI/180)]);
 function size(){
   const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);
-  S=Array.from({length:Math.min(220,W*H/6500|0)},()=>{
+  S=Array.from({length:Math.min(200,W*H/7000|0)},()=>{
     const big=Math.random()<.06;
     return{x:Math.random()*W,y:Math.random()*H,r:big?Math.random()*2+2.2:Math.random()*1.1+.3,z:Math.random()*.8+.2,
       p:Math.random()*6.3,s:Math.random()*.8+.4,big,c:big?COLORS[3+(Math.random()*3|0)]:COLORS[Math.random()*COLORS.length|0]};
@@ -372,7 +373,9 @@ function drawSky(){
   g.save();g.strokeStyle='rgba(185,168,255,.07)';g.lineWidth=1;g.setLineDash([2,6]);
   const R=Math.hypot(W+Math.abs(px),H*1.4+Math.abs(py));
   for(let r=140;r<R;r+=140){g.beginPath();g.arc(px,py,r,0,6.283);g.stroke()}
-  for(let a=0;a<360;a+=15){const t=a*Math.PI/180;g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(t)*R,py+Math.sin(t)*R);g.stroke()}
+  g.beginPath();
+  for(const[cx,cy]of RAYS){g.moveTo(px,py);g.lineTo(px+cx*R,py+cy*R)}
+  g.stroke();
   g.restore();
   /* 星座の線と星 (名前などの文字は入れない) */
   for(const k of CONS){
@@ -396,9 +399,12 @@ function draw(t){
   for(const s of S){
     const tw=rm?.8:.5+.5*Math.sin(t*.001*s.s+s.p);
     const x=((s.x-mx*s.z*18)%W+W)%W, y=((s.y-sy*s.z*.08-my*s.z*12)%H+H)%H;
-    g.fillStyle=`rgba(${s.c},${.25+.7*tw})`;
-    if(s.big){g.shadowColor=`rgba(${s.c},.8)`;g.shadowBlur=8;sparkle(x,y,s.r*(.7+.3*tw));g.shadowBlur=0}
-    else{g.beginPath();g.arc(x,y,s.r,0,6.283);g.fill()}
+    const a=.25+.7*tw;
+    if(s.big){
+      const sr=s.r*(.7+.3*tw);
+      g.fillStyle=`rgba(${s.c},${a*.22})`;g.beginPath();g.arc(x,y,sr*2.6,0,6.283);g.fill();
+      g.fillStyle=`rgba(${s.c},${a})`;sparkle(x,y,sr);
+    }else{g.fillStyle=`rgba(${s.c},${a})`;g.beginPath();g.arc(x,y,s.r,0,6.283);g.fill()}
   }
   if(!rm){
     if(!M&&t>T){M={x:Math.random()*W*.6+W*.4,y:Math.random()*H*.3,k:0};T=t+8000+Math.random()*8000}
@@ -411,9 +417,16 @@ function draw(t){
     }
   }
 }
-function loop(t){draw(t);requestAnimationFrame(loop)}
+function loop(t){
+  rafId=0;
+  if(document.hidden||root.classList.contains('lb-open'))return;
+  draw(t);rafId=requestAnimationFrame(loop);
+}
+const startLoop=()=>{if(!rm&&!rafId&&!document.hidden&&!root.classList.contains('lb-open'))rafId=requestAnimationFrame(loop)};
 size();
 if(rm&&document.fonts)document.fonts.ready.then(()=>draw(0));
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,150)});
-if(!rm)requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',startLoop);
+new MutationObserver(startLoop).observe(root,{attributes:true,attributeFilter:['class']});
+startLoop();
 })();

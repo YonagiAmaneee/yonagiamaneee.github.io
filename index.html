@@ -30,9 +30,9 @@
 <body>
 <div class="intro-screen" aria-hidden="true">
   <div class="intro-logo">
-    <img class="il-planet" src="images/intro-planet.webp" alt="" width="1255" height="1268" draggable="false">
-    <img class="il-word" src="images/intro-word.webp" alt="" width="1255" height="1268" draggable="false">
-    <img class="il-hog" src="images/intro-hog.webp" alt="" width="1255" height="1268" draggable="false">
+    <img class="il-planet" src="images/intro-planet.webp" alt="" width="1255" height="1268" loading="lazy" draggable="false">
+    <img class="il-word" src="images/intro-word.webp" alt="" width="1255" height="1268" loading="lazy" draggable="false">
+    <img class="il-hog" src="images/intro-hog.webp" alt="" width="1255" height="1268" loading="lazy" draggable="false">
   </div>
 </div>
 <div class="sky" aria-hidden="true"></div>
@@ -72,7 +72,7 @@
     </svg>
     <!-- src は下のスクリプトが入れる (先に別の絵を読み込んで差し替わるのを防ぐ) -->
     <img class="art" alt="夜凪 天のイラスト" width="1400" height="1466" fetchpriority="high" draggable="false">
-    <img class="reflect" alt="" width="1400" height="1466" aria-hidden="true" draggable="false">
+    <img class="reflect" alt="" width="1400" height="1466" aria-hidden="true" decoding="async" draggable="false">
     <noscript><style>.stage .art,.stage .reflect{display:none}</style><img class="art" src="images/art/01.webp" alt="夜凪 天のイラスト" width="1400" height="1466" draggable="false"></noscript>
     <script>
       /* 立ち絵: 開くたびにこの中から1枚をランダムに出す。増やすときは images/ に置いて1行足す (下端が腰あたりで切れている透明背景の絵が合う) */
