@@ -309,8 +309,8 @@ p{margin:0 0 1em}
    html.intro (head のスクリプト) → intro-go (画像が読めたら開始) → intro-out (終わり・クリックで飛ばす) */
 .intro-screen{display:none}
 html.intro .intro-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer;
-  background:radial-gradient(70% 60% at 50% 45%,#F7F5FF 0%,#E4DEFF 50%,#C6CBF5 100%); /* 真っ白にせず淡いすみれ色寄りに (夜との明るさの差を小さく) */
-  animation:intro-away .6s 8s forwards} /* 万一スクリプトが動かなくても8秒で消える */
+  background:radial-gradient(70% 60% at 50% 45%,#F7F5FF 0%,#E4DEFF 50%,#C6CBF5 100%)} /* 真っ白にせず淡いすみれ色寄りに (夜との明るさの差を小さく) */
+html.intro:not(.js) .intro-screen{animation:intro-away .6s 8s forwards} /* 万一スクリプトが動かなくても8秒で消える */
 .intro-logo{position:relative;z-index:1;width:min(70vw,440px,54svh);aspect-ratio:1255/1268;translate:-5% 0} /* 土星と文字が右に重いので、見た目の中心に合わせて少し左へ */
 .intro-logo img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 /* 土星の後ろの光 */
@@ -329,17 +329,17 @@ html.intro .intro-screen{position:fixed;inset:0;z-index:100;display:grid;place-i
   70%{transform:translateY(-2.5%) scale(.97,1.04);animation-timing-function:cubic-bezier(.5,0,.8,.5)}
   85%{transform:translateY(0) scale(1.02,.97)}
   to{opacity:1;transform:none}}
-/* 終わり方 (約1.8秒): ロゴがぼやけて消えながら、画面の真ん中から縁のやわらかい丸い穴が広がり、その向こうに夜のサイトが現れる。
-   明るい画面を暗くしていくと「暗転」に感じるため、暗くはしない。穴の大きさ --hole を @property で動かす */
-@property --hole{syntax:"<length>";inherits:false;initial-value:0px}
-html.intro-out .intro-screen{
-  -webkit-mask-image:radial-gradient(circle at 50% 46%,#0000 var(--hole),#000 calc(var(--hole) + 22vmax));
-  mask-image:radial-gradient(circle at 50% 46%,#0000 var(--hole),#000 calc(var(--hole) + 22vmax));
-  animation:hole 2.1s .15s cubic-bezier(.35,.1,.25,1) both}
+/* 終わり方: ロゴがぼやけて消えながら、画面の真ん中から縁のやわらかい丸い穴が広がり、その向こうに夜のサイトが現れる。
+   --hole は 0% 始まり (<percentage>) にして初期フレームでの一瞬の穴あき点滅を防ぐ */
+@property --hole{syntax:"<percentage>";inherits:false;initial-value:0%}
+html.intro-out .intro-screen{pointer-events:none;
+  -webkit-mask-image:radial-gradient(circle at 50% 46%,#0000 calc(var(--hole) - 22%),#000 var(--hole));
+  mask-image:radial-gradient(circle at 50% 46%,#0000 calc(var(--hole) - 22%),#000 var(--hole));
+  animation:hole 2s .1s cubic-bezier(.35,.1,.25,1) forwards}
 @keyframes hole{
-  from{--hole:-22vmax}
-  92%{opacity:1}
-  to{--hole:115vmax;opacity:0;visibility:hidden}} /* @property が使えないブラウザでも最後は消える */
+  0%{--hole:0%;opacity:1}
+  82%{opacity:1}
+  100%{--hole:145%;opacity:0;visibility:hidden}} /* @property が使えないブラウザでも最後は滑らかに消える */
 .intro-out .intro-logo{animation:il-out .9s cubic-bezier(.4,0,.2,1) forwards}
 .intro-out .intro-logo img{opacity:1}
 @keyframes intro-away{to{opacity:0;visibility:hidden}}

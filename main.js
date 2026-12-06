@@ -12,13 +12,15 @@ const artReady=new Promise(res=>{
 const play=()=>artReady.then(()=>root.classList.add('play'));
 const scr=document.querySelector('.intro-screen');
 if(root.classList.contains('intro')&&scr){
-  let out=false;
+  let out=false, cleaned=false;
+  const cleanup=()=>{if(cleaned)return;cleaned=true;scr.remove();root.classList.remove('intro','intro-go','intro-out')};
   const finish=()=>{
     if(out)return;out=true;
     /* 穴が開き始めたら (0.3秒) 隠してあった立ち絵や文字をふわっと出す。穴の向こうで出てくるように見える */
     root.classList.add('intro-out');setTimeout(play,300);
     try{sessionStorage.setItem('intro','1')}catch{}
-    setTimeout(()=>{scr.remove();root.classList.remove('intro','intro-go','intro-out')},2350);
+    scr.addEventListener('animationend',e=>{if(e.target===scr)cleanup()});
+    setTimeout(cleanup,2800);
   };
   const go=()=>{if(out||root.classList.contains('intro-go'))return;root.classList.add('intro-go');setTimeout(finish,2900)};
   /* 3枚の画像が読めてから始める。遅いときも1.5秒で始める */
