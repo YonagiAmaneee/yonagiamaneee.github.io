@@ -40,14 +40,17 @@ img{max-width:100%;user-select:none;-webkit-user-select:none;-webkit-user-drag:n
 
 /* ナビ */
 /* 左上にロゴマーク、右上に三本線。押すと画面全体にメニューが開く */
-.nav{position:fixed;z-index:30;top:14px;left:max(20px,calc((100vw - 1880px) / 2));right:max(20px,calc((100vw - 1880px) / 2));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.nav{position:fixed;z-index:30;top:clamp(14px,1.8vw,24px);left:clamp(16px,2.2vw,32px);right:clamp(16px,2.2vw,32px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .nav>a,.nav>button{pointer-events:auto}
-.nav-home,.menu-btn{position:relative;z-index:1;display:grid;place-items:center;height:48px;border:1px solid #FFFFFF1F;border-radius:999px;
-  background:#0B0F3366;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .3s,border-color .3s,box-shadow .3s}
-.nav.scrolled :is(.nav-home,.menu-btn){background:#0B0F33D9;border-color:#FFFFFF2E;box-shadow:0 12px 40px -12px #000A}
-.nav-home{width:76px;padding:0 12px}
-.nav-home img{display:block;width:100%;height:auto}
-.menu-btn{width:48px;padding:0;cursor:pointer;color:var(--ink)}
+.menu-btn{position:relative;z-index:1;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #FFFFFF1F;border-radius:999px;
+  background:#0B0F3366;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;color:var(--ink);
+  transition:background .3s,border-color .3s,box-shadow .3s,color .25s}
+.nav.scrolled .menu-btn{background:#0B0F33D9;border-color:#FFFFFF2E;box-shadow:0 12px 40px -12px #000A}
+.nav-home{position:relative;z-index:1;display:grid;place-items:center;height:48px;padding:0 4px;border:0;background:none;
+  transition:transform .25s,filter .25s,opacity .25s}
+.nav-home img{display:block;width:auto;height:34px;filter:drop-shadow(0 2px 10px #070A24CC);transition:filter .25s}
+.nav-home:hover{transform:scale(1.05)}
+.nav-home:hover img{filter:drop-shadow(0 0 14px #8BF2E499)}
 .menu-btn span{position:absolute;left:15px;right:15px;height:2px;border-radius:2px;background:currentColor;transition:transform .35s cubic-bezier(.6,0,.3,1),opacity .2s}
 .menu-btn span:nth-child(1){transform:translateY(-6px)}
 .menu-btn span:nth-child(3){transform:translateY(6px)}
@@ -87,10 +90,10 @@ html.menu-open,html.lb-open{overflow:hidden}
 .aurora::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(#0000,#B9A8FF1F)}
 
 /* 立ち絵と土星。下端が水平線にくる */
-.stage{position:absolute;z-index:1;top:auto;bottom:calc(100% - var(--hy));right:var(--side); /* 画面の外へはみ出させない (手が切れないように) */
+.stage{position:absolute;z-index:1;top:auto;bottom:calc(100% - var(--hy));right:calc(var(--side) + clamp(0px,3vw,56px)); /* 画面の外へはみ出させず、少し中央寄りへ */
   height:var(--sth);aspect-ratio:1400/1466}
 /* 星座盤 (ホロスコープ風)。線や記号は main.js が描く */
-.chart{position:absolute;left:-40%;top:-10%;width:118%;overflow:visible}
+.chart{position:absolute;left:-42%;top:-12%;width:122%;overflow:visible;-webkit-mask-image:linear-gradient(#000 76%,#0000 92%);mask-image:linear-gradient(#000 76%,#0000 92%)}
 .chart .w-ring{fill:none;stroke:#EBC98A;stroke-opacity:.55;stroke-width:.8}
 .chart .w-ring.thin{stroke-opacity:.28}
 .chart .w-ring.dash{stroke-dasharray:1.5 3.5;stroke-opacity:.4}
@@ -125,14 +128,13 @@ html.menu-open,html.lb-open{overflow:hidden}
   -webkit-mask-size:200% 100%;mask-size:200% 100%}
 
 /* ヒーローの文字 */
-/* 文字と立ち絵を置く範囲 (--cw) は画面の高さに合わせて広がる (大きな画面で真ん中に寄って立ち絵に食い込まないように)。
-   --side はその左右の余白。文字の大きさ --fs も高さに合わせる */
-.hero{--cw:min(calc(100vw - 96px),calc(var(--hero-h) * 1.4));--side:max(48px,calc((100vw - var(--cw)) / 2));
-  --sth:min(calc(var(--hy) - 64px),1200px)} /* --sth は立ち絵の高さ。幅は × .955 */
-/* 文字の塊 (幅 --tw) は、左の余白から立ち絵の手前までの空いた範囲の真ん中に置く */
+/* 文字と立ち絵を置く範囲 (--cw) に最大幅 1480px を設け、大画面でも中央寄りのバランスと頭上・左右の余白を一定に保つ */
+.hero{--cw:min(calc(100vw - 96px),calc(var(--hero-h) * 1.4),1480px);--side:max(48px,calc((100vw - var(--cw)) / 2));
+  --sth:min(calc(var(--hy) - 44px),1020px)} /* --sth は立ち絵の高さ。幅は × .955 */
+/* 文字の塊 (幅 --tw) は、--cw の中で立ち絵の手前に空いた範囲の真ん中に置く */
 .hero-copy{position:absolute;z-index:3;top:0;bottom:calc(100% - var(--hy));
-  --tw:clamp(400px,36vw,calc(var(--hero-h) * .46));width:var(--tw);
-  left:max(var(--side),calc(var(--side) + (100vw - 2 * var(--side) - .86 * var(--sth) - var(--tw)) / 2));--fs:clamp(14px,calc(var(--hero-h) * .0167),20px);display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding-top:40px} /* 中央揃え */
+  --tw:clamp(360px,32vw,500px);width:var(--tw);
+  left:calc(var(--side) + max(0px,(var(--cw) - var(--sth) * .92 - var(--tw)) / 2));--fs:clamp(14px,calc(var(--hero-h) * .0167),20px);display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding-top:40px} /* 中央揃え */
 .kicker{display:inline-flex;align-items:center;gap:10px;order:2;margin:4px 0 2px; /* ロゴの下 (スマホと同じ) */color:var(--ink);font:500 var(--fs,15px)/1.6 var(--round);letter-spacing:.06em}
 .kicker::before{display:none}
 h1{margin:0}
@@ -268,7 +270,7 @@ p{margin:0 0 1em}
 /* フッター */
 .footer{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:48px;padding:72px 24px 56px;text-align:center;
   background:linear-gradient(#0000,#070A24 60%)}
-.footer-logo{width:112px;height:auto;opacity:.9}
+.footer-logo{width:112px;height:auto;opacity:.9;translate:-10% 0} /* 文字部分の中心 (実測+10.2%) を中央に合わせる */
 .credit{margin:0;color:var(--sub);font-size:13px;line-height:2}
 .copyright{margin:0;color:#8C8AB8;font:500 12px/1 var(--latin);letter-spacing:.1em}
 
@@ -343,19 +345,9 @@ html.intro-out .intro-screen{
 @keyframes intro-away{to{opacity:0;visibility:hidden}}
 @keyframes il-out{to{opacity:0;transform:scale(1.12);filter:blur(10px)}}
 
-/* 大きな横長の画面 (16:9以上・幅1600px以上): すき間が多く間延びして見えるので、
-   左右の余白を詰め、立ち絵と文字を一回り大きくし、星座盤を大きくして文字と立ち絵の間・上の空きまで広げる */
-@media (min-aspect-ratio:16/9) and (min-width:1600px){
-  .hero{--cw:min(calc(100vw - 96px),calc(var(--hero-h) * 1.75))}
-  .hero{--sth:min(calc(var(--hy) - 24px),1300px)}
-  .chart{left:-78%;top:-24%;width:160%;-webkit-mask-image:linear-gradient(#000 72%,#0000 81%);mask-image:linear-gradient(#000 72%,#0000 81%)} /* 81% が水平線の位置。海の上にはみ出さないよう消す */
-  .hero-copy{--tw:clamp(400px,30vw,calc(var(--hero-h) * .62));--fs:clamp(15px,calc(var(--hero-h) * .019),24px)}
-  h1 img{width:clamp(260px,min(26vw,46svh),560px)}
-}
-
 /* タブレット */
 @media (max-width:1000px){
-  .hero-copy{--tw:min(420px,42vw)}
+  .hero-copy{--tw:min(400px,42vw)}
   .rules{grid-template-columns:1fr}
 }
 
@@ -383,7 +375,8 @@ html.intro-out .intro-screen{
   html{scroll-padding-top:80px}
   .nav{top:10px;left:12px;right:12px}
   .nav-home,.menu-btn{height:44px}
-  .nav-home{width:68px}
+  .nav-home{padding:0 2px}
+  .nav-home img{height:28px}
   .menu-btn{width:44px}
   .menu-btn span{left:13px;right:13px}
   .wrap{padding-top:8px}
@@ -473,7 +466,7 @@ html.intro-out .intro-screen{
 .lightbox{position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:minmax(0,1fr) auto;
   background:#070A24F5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overscroll-behavior:contain}
 .lightbox[hidden]{display:none}
-.lightbox-close{position:fixed;top:16px;right:max(20px,calc((100vw - 1880px) / 2));z-index:3;
+.lightbox-close{position:fixed;top:clamp(14px,1.8vw,24px);right:clamp(16px,2.2vw,32px);z-index:3;
   display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #FFFFFF2E;border-radius:999px;
   background:#0B0F33CC;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
 .lightbox-close:hover{border-color:var(--mint);color:var(--mint);background:#141A52E6}
