@@ -20,16 +20,16 @@
 <body>
 <div class="intro-screen" aria-hidden="true">
   <div class="intro-logo">
-    <img class="il-planet" src="images/intro-planet.webp" alt="" width="1255" height="1268">
-    <img class="il-word" src="images/intro-word.webp" alt="" width="1255" height="1268">
-    <img class="il-hog" src="images/intro-hog.webp" alt="" width="1255" height="1268">
+    <img class="il-planet" src="images/intro-planet.webp" alt="" width="1255" height="1268" draggable="false">
+    <img class="il-word" src="images/intro-word.webp" alt="" width="1255" height="1268" draggable="false">
+    <img class="il-hog" src="images/intro-hog.webp" alt="" width="1255" height="1268" draggable="false">
   </div>
 </div>
 <div class="sky" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <nav class="nav" aria-label="メインナビゲーション">
-  <a class="nav-home" href="#top"><img src="images/yonagi-amane-mark.png" alt="トップへ戻る" width="1116" height="618"></a>
+  <a class="nav-home" href="#top"><img src="images/yonagi-amane-mark.png" alt="トップへ戻る" width="1116" height="618" draggable="false"></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニューを開く"><span></span><span></span><span></span></button>
   <div class="menu" id="menu">
     <ul class="menu-links">
@@ -37,6 +37,7 @@
       <li><a href="#links"><b>Links</b><small>リンク</small></a></li>
       <li><a href="#hashtags"><b>Tags</b><small>ハッシュタグ</small></a></li>
       <li><a href="#guidelines"><b>Guideline</b><small>ガイドライン</small></a></li>
+      <li><a href="visual.html"><b>Visual</b><small>立ち絵・衣装</small></a></li>
       <li><a href="#contact"><b>Contact</b><small>お問い合わせ</small></a></li>
     </ul>
   </div>
@@ -60,9 +61,9 @@
       <g class="wheel-in" id="wheel-inner"></g>
     </svg>
     <!-- src は下のスクリプトが入れる (先に別の絵を読み込んで差し替わるのを防ぐ) -->
-    <img class="art" alt="夜凪 天のイラスト" width="1400" height="1466" fetchpriority="high">
-    <img class="reflect" alt="" width="1400" height="1466" aria-hidden="true">
-    <noscript><style>.stage .art,.stage .reflect{display:none}</style><img class="art" src="images/art/01.webp" alt="夜凪 天のイラスト" width="1400" height="1466"></noscript>
+    <img class="art" alt="夜凪 天のイラスト" width="1400" height="1466" fetchpriority="high" draggable="false">
+    <img class="reflect" alt="" width="1400" height="1466" aria-hidden="true" draggable="false">
+    <noscript><style>.stage .art,.stage .reflect{display:none}</style><img class="art" src="images/art/01.webp" alt="夜凪 天のイラスト" width="1400" height="1466" draggable="false"></noscript>
     <script>
       /* 立ち絵: 開くたびにこの中から1枚をランダムに出す。増やすときは images/ に置いて1行足す (下端が腰あたりで切れている透明背景の絵が合う) */
       (function(){
@@ -77,7 +78,7 @@
 
   <div class="hero-copy">
     <p class="kicker">ハリネズミと天体が好きなエルフVtuber</p>
-    <h1><img src="images/yonagi-amane-logo.png" alt="夜凪 天 Yonagi Amane" width="1255" height="1268"></h1>
+    <h1><img src="images/yonagi-amane-logo.png" alt="夜凪 天 Yonagi Amane" width="1255" height="1268" draggable="false"></h1>
     <p class="lead">主にゲーム配信をしています。</p>
     <div class="cta">
       <a class="btn btn-main" href="https://www.youtube.com/@YonagiAmaneee" target="_blank" rel="noopener"><svg class="icon youtube-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="5"/><path class="play" d="M10 8.25v7.5l6.25-3.75z"/></svg>YouTubeチャンネル</a>
@@ -171,6 +172,7 @@
         </div>
       </div>
       <p class="note">※その他不明点あればサブ垢のDM、マシュマロ等へ質問お願いします。</p>
+      <p class="more"><a href="visual.html">立ち絵・衣装の資料を見る<span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
@@ -188,7 +190,7 @@
 </main>
 
 <footer class="footer">
-  <img class="footer-logo" src="images/yonagi-amane-logo.png" alt="" width="1255" height="1268" loading="lazy">
+  <img class="footer-logo" src="images/yonagi-amane-logo.png" alt="" width="1255" height="1268" loading="lazy" draggable="false">
   <p class="credit">Illust / Live2D：西瀬 さめ 様（@3dsamechan）<br>Logo：はるぺ 様（@harumaki03161）</p>
   <p class="copyright">&copy; 2026 夜凪 天</p>
 </footer>

@@ -14,7 +14,7 @@
   function card(video){
     const a=el('a','live-card');a.href=video.url;a.target='_blank';a.rel='noopener';
     const thumb=el('span','thumb');
-    const img=new Image();img.alt='';img.loading='lazy';
+    const img=new Image();img.alt='';img.loading='lazy';img.draggable=false;
     /* 大きめのサムネイルを使い、無ければ保存されているものに戻す */
     const small=video.thumbnail||'';
     img.src=video.id?`https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`:small;

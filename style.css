@@ -25,7 +25,8 @@
 html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--night);color:var(--ink);font-family:var(--sans);line-height:1.9;overflow-x:hidden}
 a{color:var(--mint);text-underline-offset:.24em}
-img{max-width:100%}
+/* 画像の保存・ドラッグ・スマホ長押しを抑止 */
+img{max-width:100%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 ::selection{background:#8BF2E455}
 
@@ -67,11 +68,13 @@ img{max-width:100%}
 .nav.open .menu-links li:nth-child(3) a{transition-delay:.1s}
 .nav.open .menu-links li:nth-child(4) a{transition-delay:.15s}
 .nav.open .menu-links li:nth-child(5) a{transition-delay:.2s}
+.nav.open .menu-links li:nth-child(6) a{transition-delay:.25s}
+.nav.open .menu-links li:nth-child(7) a{transition-delay:.3s}
 .menu-links b{font:800 clamp(34px,6vw,56px)/1.1 var(--latin);letter-spacing:-.01em}
 .menu-links small{color:var(--sub);font:500 13px/1.6 var(--round);letter-spacing:.12em}
 .menu-links a:hover b,.menu-links a.on b{background:linear-gradient(100deg,var(--ink) 10%,var(--violet) 55%,var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
 .menu-links a.on small{color:var(--mint)}
-html.menu-open{overflow:hidden}
+html.menu-open,html.lb-open{overflow:hidden}
 
 /* ヒーロー */
 .hero{position:relative;height:var(--hero-h);overflow:hidden;isolation:isolate}
@@ -400,4 +403,112 @@ html.intro-out .intro-screen{
   .panel{border-radius:22px}
   .panel::before{left:20px;right:20px}
   .contact{flex-direction:column;align-items:flex-start}
+}
+
+/* サブページ (立ち絵・衣装) */
+.sub-wrap{padding-top:104px}
+.page-head{padding:20px 0 12px}
+.back-link{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;color:var(--sub);font:600 13.5px/1.5 var(--round);text-decoration:none;transition:color .2s}
+.back-link:hover{color:var(--mint)}
+.back-link span{transition:transform .2s}
+.back-link:hover span{transform:translateX(-4px)}
+.page-head h1{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:700 19px/1.5 var(--round);letter-spacing:.08em;color:var(--ink)}
+.page-head h1::before{content:"";width:12px;height:12px;flex:none;background:var(--gold);clip-path:var(--star)}
+.page-lead{margin:16px 0 0;max-width:44em;color:var(--sub);font:500 15px/1.9 var(--round)}
+.subpage section{padding:52px 0}
+
+/* 全身立ち絵ショーケース */
+.outfit-board{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:28px 36px;align-items:center}
+.outfit-stage{position:relative;display:grid;place-items:center;min-height:clamp(460px,72svh,760px);padding:8px 8px 20px;overflow:hidden;border-radius:20px;
+  background:radial-gradient(65% 55% at 50% 42%,#3A2F9640,#070A2400 72%)}
+.outfit-stage::after{content:"";position:absolute;left:50%;bottom:8px;width:min(70%,340px);height:42px;translate:-50% 0;pointer-events:none;
+  background:radial-gradient(closest-side,#8BF2E438,#B9A8FF18 55%,#0000)}
+.visual-chart{position:absolute;left:50%;top:44%;width:min(94%,500px);translate:-50% -50%;opacity:.68;pointer-events:none}
+.stage-zoom{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;cursor:zoom-in}
+.stage-zoom img{display:block;max-height:clamp(440px,70svh,730px);width:auto;height:auto;object-fit:contain;
+  filter:drop-shadow(0 18px 36px #05071CC0);transition:opacity .26s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.stage-zoom:hover img{transform:scale(1.015)}
+.stage-zoom.is-switching img{opacity:0;transform:translateY(8px)}
+.zoom-hint{position:absolute;right:10px;bottom:6px;padding:5px 12px;border:1px solid #FFFFFF24;border-radius:999px;
+  background:#070A24B8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:var(--sub);font:600 11.5px/1.4 var(--round);letter-spacing:.04em;transition:border-color .2s,color .2s}
+.stage-zoom:hover .zoom-hint{border-color:#8BF2E480;color:var(--mint)}
+
+.outfit-side{display:flex;flex-direction:column;gap:18px}
+.outfit-caption{margin:0;color:var(--sub);font:500 14px/1.85 var(--round)}
+.outfit-tabs{display:grid;gap:12px}
+.outfit-tab{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:18px;
+  background:#0B0F3380;color:var(--ink);text-align:left;cursor:pointer;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s}
+.outfit-tab:hover{transform:translateY(-2px);border-color:#8BF2E473;background:#1B2266BF}
+.outfit-tab.is-active{border-color:var(--mint);background:linear-gradient(135deg,#232A7AE6,#141A52E6);box-shadow:0 16px 36px -18px #8BF2E488}
+.outfit-thumb{display:grid;place-items:center;width:54px;height:82px;flex:none;padding:4px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,#3A2F9666,#070A24B3)}
+.outfit-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.outfit-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.outfit-meta b{font:700 15.5px/1.4 var(--round)}
+.outfit-meta small{color:var(--sub);font:600 11.5px/1.4 var(--latin);letter-spacing:.08em}
+.outfit-tab.is-active .outfit-meta small{color:var(--mint)}
+
+/* 髪型・細部カード */
+.visual-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.visual-card{display:flex;flex-direction:column;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:24px;
+  background:var(--panel);color:var(--ink);text-align:left;cursor:zoom-in;
+  transition:transform .3s,border-color .3s,box-shadow .3s}
+.visual-card:hover{transform:translateY(-4px);border-color:#8BF2E480;box-shadow:0 24px 50px -24px #8BF2E455}
+.visual-frame{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;overflow:hidden;background:#0B103C}
+.visual-frame img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.visual-card:hover .visual-frame img{transform:scale(1.035)}
+.visual-label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-top:1px solid var(--line)}
+.visual-label b{font:700 15.5px/1.4 var(--round)}
+.visual-label small{color:var(--sub);font:600 12px/1.4 var(--round);transition:color .2s}
+.visual-card:hover .visual-label small{color:var(--mint)}
+
+/* 細部パネル */
+.detail-panel{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px 40px;align-items:center}
+.detail-card{border-radius:20px}
+.detail-body h3{margin:0 0 16px;color:var(--mint);font:700 18px/1.5 var(--round);letter-spacing:.04em}
+.detail-body .more{margin-top:24px;text-align:left}
+
+/* 拡大ライトボックス */
+.lightbox{position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  background:#070A24F5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overscroll-behavior:contain}
+.lightbox[hidden]{display:none}
+.lightbox-close{position:fixed;top:16px;right:max(20px,calc((100vw - 1880px) / 2));z-index:3;
+  display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #FFFFFF2E;border-radius:999px;
+  background:#0B0F33CC;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.lightbox-close:hover{border-color:var(--mint);color:var(--mint);background:#141A52E6}
+.lightbox-close span{position:absolute;left:15px;right:15px;height:2px;border-radius:2px;background:currentColor}
+.lightbox-close span:nth-child(1){transform:rotate(45deg)}
+.lightbox-close span:nth-child(2){transform:rotate(-45deg)}
+.lightbox-stage{position:relative;width:100%;height:100%;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-in}
+.lightbox.is-zoomed .lightbox-stage{cursor:grab}
+.lightbox.is-dragging .lightbox-stage{cursor:grabbing}
+.lightbox-stage img{position:absolute;left:50%;top:50%;display:block;max-width:none;max-height:none;border-radius:12px}
+.lightbox-bar{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;
+  padding:10px 20px max(16px,env(safe-area-inset-bottom));text-align:center}
+.lightbox-title{margin:0;color:var(--ink);font:700 14px/1.5 var(--round);letter-spacing:.05em}
+.lightbox-tools{display:inline-flex;align-items:center;gap:6px;padding:4px;border:1px solid #FFFFFF24;border-radius:999px;background:#0B0F33CC}
+.lb-btn{display:grid;place-items:center;min-width:34px;height:34px;padding:0 10px;border:0;border-radius:999px;
+  background:transparent;color:var(--ink);font:700 15px/1 var(--round);cursor:pointer;transition:background .2s,color .2s}
+.lb-btn:hover:not(:disabled){background:#FFFFFF18;color:var(--mint)}
+.lb-btn:disabled{opacity:.35;cursor:default}
+.lb-reset{min-width:58px;font:600 12.5px/1 var(--latin);letter-spacing:.04em;color:var(--sub)}
+.lightbox-hint{margin:0;width:100%;color:#8C8AB8;font:500 11.5px/1.4 var(--round);letter-spacing:.04em}
+
+@media (max-width:900px){
+  .outfit-board{grid-template-columns:1fr}
+  .outfit-stage{min-height:clamp(380px,62svh,580px)}
+  .stage-zoom img{max-height:clamp(360px,60svh,560px)}
+  .outfit-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .outfit-tab{flex-direction:column;text-align:center;gap:8px;padding:10px 8px}
+  .outfit-thumb{width:100%;height:92px}
+  .detail-panel{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .sub-wrap{padding-top:84px}
+  .subpage section{padding:40px 0}
+  .outfit-meta b{font-size:13.5px}
+  .outfit-meta small{font-size:10.5px}
+  .lightbox-close{top:10px;right:12px;width:44px;height:44px}
 }

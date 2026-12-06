@@ -42,14 +42,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open
 /* スクロールしたらボタンの背景を濃くし、メニューの中の今いる項目を光らせる */
 const onScroll=()=>nav.classList.toggle('scrolled',scrollY>40);
 onScroll();addEventListener('scroll',onScroll,{passive:true});
-const sections=links.map(a=>document.querySelector(a.hash)).filter(Boolean);
-const seen=new Map();
-const spy=new IntersectionObserver(es=>{
-  es.forEach(e=>seen.set(e.target,e.isIntersecting));
-  const cur=sections.find(s=>seen.get(s));
-  links.forEach(a=>a.classList.toggle('on',!!cur&&a.hash==='#'+cur.id));
-},{rootMargin:'-45% 0px -50% 0px'});
-sections.forEach(s=>spy.observe(s));
+const sections=links.map(a=>a.hash&&a.pathname===location.pathname?document.querySelector(a.hash):null).filter(Boolean);
+if(sections.length){
+  const seen=new Map();
+  const spy=new IntersectionObserver(es=>{
+    es.forEach(e=>seen.set(e.target,e.isIntersecting));
+    const cur=sections.find(s=>seen.get(s));
+    links.forEach(a=>a.classList.toggle('on',!!cur&&a.pathname===location.pathname&&a.hash==='#'+cur.id));
+  },{rootMargin:'-45% 0px -50% 0px'});
+  sections.forEach(s=>spy.observe(s));
+}
 
 /* 項目がふわっと出てくる */
 const reveals=document.querySelectorAll('.reveal');
@@ -57,6 +59,222 @@ if(rm||!('IntersectionObserver' in window))reveals.forEach(r=>r.classList.add('i
 else{
   const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}),{threshold:.12});
   reveals.forEach(r=>io.observe(r));
+}
+
+/* 画像の右クリック保存・ドラッグを抑止 (リンクやテキスト選択は妨げない) */
+for(const ev of['contextmenu','dragstart']){
+  document.addEventListener(ev,e=>{if(e.target?.closest?.('img,.stage,.intro-logo,h1,.outfit-stage,.outfit-tab,.visual-card,.lightbox'))e.preventDefault()});
+}
+
+/* 立ち絵ページ: 衣装の切り替え */
+const outfitPreview=document.getElementById('outfit-preview');
+const outfitTabs=[...document.querySelectorAll('[data-outfit-src]')];
+if(outfitPreview&&outfitTabs.length){
+  const stageBtn=outfitPreview.closest('.stage-zoom');
+  let switchTimer;
+  outfitTabs.forEach(tab=>tab.addEventListener('click',()=>{
+    const nextSrc=tab.dataset.outfitSrc, nextZoom=tab.dataset.outfitZoom||nextSrc, nextLabel=tab.dataset.outfitLabel||'';
+    if(!nextSrc||outfitPreview.getAttribute('src')===nextSrc)return;
+    outfitTabs.forEach(t=>{const on=t===tab;t.classList.toggle('is-active',on);t.setAttribute('aria-selected',on)});
+    clearTimeout(switchTimer);
+    if(stageBtn)stageBtn.classList.add('is-switching');
+    switchTimer=setTimeout(()=>{
+      outfitPreview.src=nextSrc;
+      outfitPreview.alt=`夜凪 天 全身立ち絵（${nextLabel}）`;
+      if(stageBtn){stageBtn.dataset.zoom=nextZoom;stageBtn.dataset.zoomPreview=nextSrc;stageBtn.dataset.zoomLabel=nextLabel}
+      const reveal=()=>stageBtn&&stageBtn.classList.remove('is-switching');
+      if(outfitPreview.complete&&outfitPreview.naturalWidth)reveal();
+      else{outfitPreview.addEventListener('load',reveal,{once:true});outfitPreview.addEventListener('error',reveal,{once:true})}
+    },rm?0:150);
+  }));
+}
+
+/* 立ち絵ページ: 拡大表示 (ライトボックス・実サイズ再描画で鮮明なホイール/ピンチ拡大・ドラッグ移動) */
+const lb=document.getElementById('lightbox');
+if(lb){
+  const lbStage=document.getElementById('lightbox-stage'), lbImg=document.getElementById('lightbox-img');
+  const lbTitle=document.getElementById('lightbox-title'), lbClose=lb.querySelector('.lightbox-close');
+  const lbReset=lb.querySelector('[data-zoom-reset]'), lbMinus=lb.querySelector('[data-zoom-step="-1"]'), lbPlus=lb.querySelector('[data-zoom-step="1"]');
+  const MIN=1, MAX=6;
+  let lastTrigger=null, scale=1, tx=0, ty=0, baseW=0, baseH=0, loadSeq=0;
+  const ptrs=new Map();
+  let panStart=null, pinchStart=null, moved=false, lastTap=0, lastTapX=0, lastTapY=0;
+
+  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+  const calcBase=()=>{
+    const sr=lbStage.getBoundingClientRect();
+    if(!sr.width||!sr.height)return;
+    const nw=lbImg.naturalWidth||1500, nh=lbImg.naturalHeight||2900;
+    const availW=Math.min(Math.max(160,sr.width-32),1100);
+    const availH=Math.max(160,sr.height-32);
+    const r=Math.min(availW/nw,availH/nh);
+    baseW=nw*r;baseH=nh*r;
+  };
+  const limitPan=()=>{
+    if(scale<=1.001){scale=1;tx=0;ty=0;return}
+    const sr=lbStage.getBoundingClientRect();
+    const mx=Math.max(0,(baseW*scale-sr.width)/2+48);
+    const my=Math.max(0,(baseH*scale-sr.height)/2+48);
+    tx=clamp(tx,-mx,mx);ty=clamp(ty,-my,my);
+  };
+  /* transform: scale() は拡大時に元テクスチャが引き伸ばされて荒れるため、width/height を直接変えて実解像度で描画する */
+  const render=()=>{
+    if(!baseW||!baseH)calcBase();
+    limitPan();
+    const w=baseW*scale, h=baseH*scale;
+    lbImg.style.width=w.toFixed(1)+'px';
+    lbImg.style.height=h.toFixed(1)+'px';
+    lbImg.style.transform=`translate3d(${(tx-w/2).toFixed(1)}px,${(ty-h/2).toFixed(1)}px,0)`;
+    lb.classList.toggle('is-zoomed',scale>1.001);
+    if(lbReset)lbReset.textContent=Math.round(scale*100)+'%';
+    if(lbMinus)lbMinus.disabled=scale<=MIN+.01;
+    if(lbPlus)lbPlus.disabled=scale>=MAX-.01;
+  };
+  const zoomAt=(nextScale,clientX,clientY)=>{
+    const s0=scale, s1=clamp(nextScale,MIN,MAX);
+    const sr=lbStage.getBoundingClientRect();
+    const ox=(clientX??(sr.left+sr.width/2))-(sr.left+sr.width/2);
+    const oy=(clientY??(sr.top+sr.height/2))-(sr.top+sr.height/2);
+    tx=ox-(ox-tx)*(s1/s0);
+    ty=oy-(oy-ty)*(s1/s0);
+    scale=s1;
+    render();
+  };
+  const resetZoom=()=>{scale=1;tx=0;ty=0;calcBase();render()};
+
+  lbImg.addEventListener('load',()=>{if(!lb.hidden){calcBase();render()}});
+
+  const openLb=(zoomSrc,previewSrc,label,trigger)=>{
+    lastTrigger=trigger||null;
+    const seq=++loadSeq;
+    ptrs.clear();panStart=null;pinchStart=null;baseW=0;baseH=0;
+    const firstSrc=previewSrc||zoomSrc;
+    lbImg.alt=label||'';lbTitle.textContent=label||'';
+    lb.hidden=false;root.classList.add('lb-open');
+    lbImg.src=firstSrc;
+    scale=1;tx=0;ty=0;
+    if(lbImg.complete&&lbImg.naturalWidth){calcBase();render()}
+    lbClose.focus();
+    /* 拡大用の高解像度版が別にある場合は裏で読み込んでから差し替える */
+    if(zoomSrc&&zoomSrc!==firstSrc){
+      const hi=new Image();
+      hi.src=zoomSrc;
+      const swap=()=>{if(seq===loadSeq&&!lb.hidden)lbImg.src=zoomSrc};
+      if(hi.decode)hi.decode().then(swap,()=>hi.addEventListener('load',swap,{once:true}));
+      else hi.addEventListener('load',swap,{once:true});
+    }
+  };
+  const closeLb=()=>{
+    if(lb.hidden)return;
+    loadSeq++;ptrs.clear();panStart=null;pinchStart=null;
+    lb.classList.remove('is-dragging');
+    lb.hidden=true;root.classList.remove('lb-open');lbImg.src='';
+    if(lastTrigger)lastTrigger.focus();
+  };
+
+  document.querySelectorAll('[data-zoom]').forEach(btn=>btn.addEventListener('click',()=>{
+    openLb(btn.dataset.zoom,btn.dataset.zoomPreview||'',btn.dataset.zoomLabel||'',btn);
+  }));
+  lbClose.addEventListener('click',closeLb);
+  if(lbReset)lbReset.addEventListener('click',resetZoom);
+  if(lbMinus)lbMinus.addEventListener('click',()=>zoomAt(scale/1.45));
+  if(lbPlus)lbPlus.addEventListener('click',()=>zoomAt(scale*1.45));
+
+  /* マウスホイールでカーソル位置を中心に拡大・縮小 */
+  lbStage.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const factor=Math.exp(-e.deltaY*(e.ctrlKey?.008:.0018));
+    zoomAt(scale*factor,e.clientX,e.clientY);
+  },{passive:false});
+
+  /* ダブルクリックで 100% ↔ 250% 切替 */
+  lbStage.addEventListener('dblclick',e=>{
+    e.preventDefault();
+    if(scale>1.05)resetZoom();else zoomAt(2.5,e.clientX,e.clientY);
+  });
+
+  /* 100%表示中に画像の外側をクリックしたら閉じる */
+  lbStage.addEventListener('click',e=>{
+    if(scale>1.001||moved)return;
+    const r=lbImg.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeLb();
+  });
+
+  /* ポインタ操作: 1本指/マウスでパン移動、2本指でピンチ拡大縮小、ダブルタップ切替 */
+  lbStage.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    lbStage.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    moved=false;
+    if(ptrs.size===1){
+      panStart={x:e.clientX,y:e.clientY,tx,ty};
+      pinchStart=null;
+      if(scale>1.001)lb.classList.add('is-dragging');
+    }else if(ptrs.size===2){
+      const[a,b]=[...ptrs.values()];
+      const sr=lbStage.getBoundingClientRect();
+      pinchStart={
+        dist:Math.hypot(a.x-b.x,a.y-b.y)||1,
+        ox:(a.x+b.x)/2-(sr.left+sr.width/2),
+        oy:(a.y+b.y)/2-(sr.top+sr.height/2),
+        scale,tx,ty
+      };
+      panStart=null;moved=true;
+      lb.classList.remove('is-dragging');
+    }
+  });
+  lbStage.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId))return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2&&pinchStart){
+      const[a,b]=[...ptrs.values()];
+      const sr=lbStage.getBoundingClientRect();
+      const dist=Math.hypot(a.x-b.x,a.y-b.y)||1;
+      const ox1=(a.x+b.x)/2-(sr.left+sr.width/2);
+      const oy1=(a.y+b.y)/2-(sr.top+sr.height/2);
+      const s1=clamp(pinchStart.scale*(dist/pinchStart.dist),MIN,MAX);
+      tx=ox1-(pinchStart.ox-pinchStart.tx)*(s1/pinchStart.scale);
+      ty=oy1-(pinchStart.oy-pinchStart.ty)*(s1/pinchStart.scale);
+      scale=s1;
+      render();
+    }else if(ptrs.size===1&&panStart&&scale>1.001){
+      const dx=e.clientX-panStart.x, dy=e.clientY-panStart.y;
+      if(Math.hypot(dx,dy)>4)moved=true;
+      tx=panStart.tx+dx;ty=panStart.ty+dy;
+      render();
+    }
+  });
+  const onPointerEnd=e=>{
+    if(!ptrs.has(e.pointerId))return;
+    ptrs.delete(e.pointerId);
+    lb.classList.remove('is-dragging');
+    if(ptrs.size===1){
+      const[p]=[...ptrs.values()];
+      panStart={x:p.x,y:p.y,tx,ty};
+      pinchStart=null;
+    }else{
+      /* スマホのダブルタップで 100% ↔ 250% 切替 */
+      if(e.pointerType==='touch'&&!moved&&!pinchStart){
+        const now=Date.now();
+        if(now-lastTap<300&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<40){
+          if(scale>1.05)resetZoom();else zoomAt(2.5,e.clientX,e.clientY);
+          lastTap=0;
+        }else{lastTap=now;lastTapX=e.clientX;lastTapY=e.clientY}
+      }
+      panStart=null;pinchStart=null;
+    }
+  };
+  lbStage.addEventListener('pointerup',onPointerEnd);
+  lbStage.addEventListener('pointercancel',onPointerEnd);
+
+  addEventListener('resize',()=>{if(!lb.hidden){calcBase();render()}});
+  addEventListener('keydown',e=>{
+    if(lb.hidden)return;
+    if(e.key==='Escape')closeLb();
+    else if(e.key==='+'||e.key==='=')zoomAt(scale*1.35);
+    else if(e.key==='-')zoomAt(scale/1.35);
+    else if(e.key==='0')resetZoom();
+  });
 }
 
 /* メールアドレスをコピー */

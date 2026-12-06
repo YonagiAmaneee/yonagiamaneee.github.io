@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>立ち絵・衣装 | 夜凪 天 -Yonagi Amane- 公式サイト</title>
+<meta name="description" content="夜凪 天の全身立ち絵・衣装・髪型・ハリネズミ「んぼ」の資料ページです。">
+<meta name="theme-color" content="#070A24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="立ち絵・衣装 | 夜凪 天 -Yonagi Amane- 公式サイト">
+<meta property="og:description" content="夜凪 天の全身立ち絵・衣装・髪型・ハリネズミ「んぼ」の資料ページです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols&text=%E2%99%88%E2%99%89%E2%99%8A%E2%99%8B%E2%99%8C%E2%99%8D%E2%99%8E%E2%99%8F%E2%99%90%E2%99%91%E2%99%92%E2%99%93%EF%B8%8E&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="subpage">
+<div class="sky" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<nav class="nav" aria-label="メインナビゲーション">
+  <a class="nav-home" href="index.html"><img src="images/yonagi-amane-mark.png" alt="トップへ戻る" width="1116" height="618" draggable="false"></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニューを開く"><span></span><span></span><span></span></button>
+  <div class="menu" id="menu">
+    <ul class="menu-links">
+      <li><a href="index.html"><b>Top</b><small>トップページ</small></a></li>
+      <li><a href="index.html#schedule"><b>Schedule</b><small>配信のお知らせ</small></a></li>
+      <li><a href="index.html#links"><b>Links</b><small>リンク</small></a></li>
+      <li><a href="index.html#hashtags"><b>Tags</b><small>ハッシュタグ</small></a></li>
+      <li><a href="index.html#guidelines"><b>Guideline</b><small>ガイドライン</small></a></li>
+      <li><a class="on" href="visual.html" aria-current="page"><b>Visual</b><small>立ち絵・衣装</small></a></li>
+      <li><a href="index.html#contact"><b>Contact</b><small>お問い合わせ</small></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap sub-wrap">
+
+  <header class="page-head">
+    <a class="back-link" href="index.html"><span aria-hidden="true">←</span>トップページへ戻る</a>
+    <p class="sec-en" aria-hidden="true">Visual</p>
+    <h1>立ち絵・衣装</h1>
+    <p class="page-lead">夜凪 天の全身立ち絵・髪型・ハリネズミ「んぼ」の資料です。</p>
+  </header>
+
+  <section id="outfits" class="reveal">
+    <div class="sec-head">
+      <p class="sec-en" aria-hidden="true">Outfits</p>
+      <h2>全身立ち絵</h2>
+    </div>
+
+    <div class="panel outfit-board">
+      <div class="outfit-stage">
+        <svg class="chart visual-chart" viewBox="-200 -200 400 400" aria-hidden="true">
+          <defs>
+            <radialGradient id="chart-bg">
+              <stop offset="0" stop-color="#6A4FC8" stop-opacity=".48"/>
+              <stop offset=".45" stop-color="#3A2F96" stop-opacity=".38"/>
+              <stop offset=".9" stop-color="#1B1F66" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#1B1F66" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle r="200" fill="url(#chart-bg)"/>
+          <g class="wheel-out" id="wheel-outer"></g>
+          <g class="wheel-in" id="wheel-inner"></g>
+        </svg>
+        <button class="stage-zoom" type="button" data-zoom="images/visual/outfit-01-full.webp" data-zoom-preview="images/visual/outfit-01.webp" data-zoom-label="通常衣装" aria-label="表示中の立ち絵を拡大して見る">
+          <img id="outfit-preview" src="images/visual/outfit-01.webp" alt="夜凪 天 全身立ち絵（通常衣装）" width="640" height="1232" fetchpriority="high" draggable="false">
+          <span class="zoom-hint" aria-hidden="true">タップ・クリックで拡大</span>
+        </button>
+      </div>
+
+      <div class="outfit-side">
+        <p class="outfit-caption">衣装を選んで全身を切り替えられます。立ち絵を押すと高画質で大きく表示できます。</p>
+        <div class="outfit-tabs" role="tablist" aria-label="衣装の切り替え">
+          <button class="outfit-tab is-active" type="button" role="tab" aria-selected="true" data-outfit-src="images/visual/outfit-01.webp" data-outfit-zoom="images/visual/outfit-01-full.webp" data-outfit-label="通常衣装">
+            <span class="outfit-thumb"><img src="images/visual/outfit-01.webp" alt="" width="640" height="1232" draggable="false"></span>
+            <span class="outfit-meta"><b>通常衣装</b><small>Outfit 01</small></span>
+          </button>
+          <button class="outfit-tab" type="button" role="tab" aria-selected="false" data-outfit-src="images/visual/outfit-02.webp" data-outfit-zoom="images/visual/outfit-02-full.webp" data-outfit-label="衣装 02">
+            <span class="outfit-thumb"><img src="images/visual/outfit-02.webp" alt="" width="640" height="1232" loading="lazy" draggable="false"></span>
+            <span class="outfit-meta"><b>衣装 02</b><small>Outfit 02</small></span>
+          </button>
+          <button class="outfit-tab" type="button" role="tab" aria-selected="false" data-outfit-src="images/visual/outfit-03.webp" data-outfit-zoom="images/visual/outfit-03-full.webp" data-outfit-label="衣装 03">
+            <span class="outfit-thumb"><img src="images/visual/outfit-03.webp" alt="" width="640" height="1232" loading="lazy" draggable="false"></span>
+            <span class="outfit-meta"><b>衣装 03</b><small>Outfit 03</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hairstyles" class="reveal">
+    <div class="sec-head">
+      <p class="sec-en" aria-hidden="true">Hairstyles</p>
+      <h2>髪型</h2>
+    </div>
+    <ul class="visual-grid">
+      <li>
+        <button class="visual-card" type="button" data-zoom="images/visual/hair-01.webp" data-zoom-label="髪型：通常">
+          <span class="visual-frame"><img src="images/visual/hair-01.webp" alt="夜凪 天 髪型（通常）" width="1440" height="1440" loading="lazy" draggable="false"></span>
+          <span class="visual-label"><b>通常</b><small>拡大する</small></span>
+        </button>
+      </li>
+      <li>
+        <button class="visual-card" type="button" data-zoom="images/visual/hair-02.webp" data-zoom-label="髪型 02">
+          <span class="visual-frame"><img src="images/visual/hair-02.webp" alt="夜凪 天 髪型 02" width="1440" height="1440" loading="lazy" draggable="false"></span>
+          <span class="visual-label"><b>髪型 02</b><small>拡大する</small></span>
+        </button>
+      </li>
+      <li>
+        <button class="visual-card" type="button" data-zoom="images/visual/hair-03.webp" data-zoom-label="髪型 03">
+          <span class="visual-frame"><img src="images/visual/hair-03.webp" alt="夜凪 天 髪型 03" width="1440" height="1440" loading="lazy" draggable="false"></span>
+          <span class="visual-label"><b>髪型 03</b><small>拡大する</small></span>
+        </button>
+      </li>
+    </ul>
+  </section>
+
+  <section id="details" class="reveal">
+    <div class="sec-head">
+      <p class="sec-en" aria-hidden="true">Hedgehog</p>
+      <h2>ハリネズミの「んぼ」</h2>
+    </div>
+    <div class="panel detail-panel">
+      <button class="visual-card detail-card" type="button" data-zoom="images/visual/detail-01.webp" data-zoom-label="ハリネズミの「んぼ」">
+        <span class="visual-frame"><img src="images/visual/detail-01.webp" alt="肩に乗ったハリネズミの「んぼ」" width="1440" height="1440" loading="lazy" draggable="false"></span>
+      </button>
+      <div class="detail-body">
+        <h3>んぼ</h3>
+        <ul class="stars">
+          <li>肩に乗っているハリネズミの名前は「んぼ」です。</li>
+          <li>星の飾りを首元に付けています。</li>
+          <li>二次創作・ファンアート制作時の参考にもご覧ください。</li>
+        </ul>
+        <p class="more"><a href="index.html#guidelines">二次創作のガイドラインを見る<span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+  <button class="lightbox-close" type="button" aria-label="閉じる"><span></span><span></span></button>
+  <div class="lightbox-stage" id="lightbox-stage">
+    <img id="lightbox-img" src="" alt="" draggable="false">
+  </div>
+  <div class="lightbox-bar">
+    <p class="lightbox-title" id="lightbox-title"></p>
+    <div class="lightbox-tools" role="group" aria-label="拡大率の操作">
+      <button class="lb-btn" type="button" data-zoom-step="-1" aria-label="縮小">−</button>
+      <button class="lb-btn lb-reset" type="button" data-zoom-reset aria-label="拡大率を100%に戻す">100%</button>
+      <button class="lb-btn" type="button" data-zoom-step="1" aria-label="拡大">＋</button>
+    </div>
+    <p class="lightbox-hint">ホイール・ピンチで拡大 / ドラッグで移動</p>
+  </div>
+</div>
+
+<footer class="footer">
+  <img class="footer-logo" src="images/yonagi-amane-logo.png" alt="" width="1255" height="1268" loading="lazy" draggable="false">
+  <p class="credit">Illust / Live2D：西瀬 さめ 様（@3dsamechan）<br>Logo：はるぺ 様（@harumaki03161）</p>
+  <p class="copyright">&copy; 2026 夜凪 天</p>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
